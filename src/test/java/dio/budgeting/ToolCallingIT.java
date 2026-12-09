@@ -11,7 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "GROQ_API_KEY", matches = ".+")
 public class ToolCallingIT {
     @Autowired
     OpenAiChatModel openAiChatModel;
@@ -19,11 +19,12 @@ public class ToolCallingIT {
     @Test
     void should_executeSum_when_prompted() {
         var chatClient = ChatClient.builder(openAiChatModel)
-                .defaultSystem("Você é um matemático")
+                .defaultSystem("You are a mathematician")
                 .defaultTools(new MathTools())
                 .build();
 
-        var response = chatClient.prompt("Some 10 mais 20. Depois subtraia 30 do resultado anterior. Exiba apenas o resultado final sem explicações")
+        var response = chatClient.prompt(
+                "Add 10 plus 20. Then subtract 30 from the previous result. Display only the final result without explanations")
                 .call().content();
 
         assertThat(response).contains("0");
@@ -31,12 +32,12 @@ public class ToolCallingIT {
     }
 
     static class MathTools {
-        @Tool(description = "soma dois números inteiros, a e b")
+        @Tool(description = "Add two integers, a and b")
         public int sum(int a, int b) {
             return a + b;
         }
 
-        @Tool(description = "subtrai dois números inteiros, a e b")
+        @Tool(description = "Subtract two integers, a and b")
         public int diff(int a, int b) {
             return a - b;
         }

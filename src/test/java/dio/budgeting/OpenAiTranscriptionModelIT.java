@@ -11,19 +11,19 @@ import org.springframework.core.io.ClassPathResource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "GROQ_API_KEY", matches = ".+")
 public class OpenAiTranscriptionModelIT {
     @Autowired
     OpenAiAudioTranscriptionModel openAiTranscriptionModel;
 
     @ParameterizedTest
     @CsvSource({
-            "recording-1.m4a, 80 reais",
-            "recording-2.m4a, 40 reais",
-            "recording-3.m4a, 120 reais",
-            "recording-4.m4a, 90 reais",
-            "recording-5.m4a, 200 reais",
-            "recording-6.m4a, 60 reais",
+            "recording-1.mp3, $80",
+            "recording-2.mp3, $40",
+            "recording-3.mp3, $120",
+            "recording-4.mp3, $90",
+            "recording-5.mp3, $200",
+            "recording-6.mp3, $60",
     })
     public void should_containExpectedKeywords_when_audioFilesAreProcessed(String fileName, String expectedKeyword) {
         var recording = new ClassPathResource("audio/" + fileName);

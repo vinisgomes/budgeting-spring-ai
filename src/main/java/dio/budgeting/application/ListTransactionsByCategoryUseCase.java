@@ -17,8 +17,8 @@ public class ListTransactionsByCategoryUseCase {
         this.transactionRepository = transactionRepository;
     }
 
-    @Tool(name = "list-transactions-by-category", description = "Lista transações financeiras por categoria")
-    public List<TransactionOutput> execute(@ToolParam(description = "Categoria de uma transação") Category category) {
+    @Tool(name = "list-transactions-by-category", description = "Lists financial transactions by category")
+    public List<TransactionOutput> execute(@ToolParam(description = "Category of a transaction") Category category) {
         return transactionRepository.findAllByCategory(category).stream().map(TransactionOutput::from).toList();
     }
 }

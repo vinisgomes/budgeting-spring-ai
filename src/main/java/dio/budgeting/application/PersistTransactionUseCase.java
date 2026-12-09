@@ -15,7 +15,7 @@ public class PersistTransactionUseCase {
         this.transactionRepository = transactionRepository;
     }
 
-    @Tool(name = "persist-transaction", description = "Persiste uma nova transação financeira")
+    @Tool(name = "persist-transaction", description = "Save a new financial transaction")
     public TransactionOutput execute(PersistTransactionInput input) {
         var transaction = transactionRepository.save(
                 new Transaction(input.description(), input.amount(), input.category()));

@@ -12,14 +12,15 @@ import java.nio.file.Files;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "GROQ_API_KEY", matches = ".+")
 public class OpenAiSpeechModelIT {
     @Autowired
     OpenAiAudioSpeechModel openAiSpeechModel;
 
     @Test
     public void should_produceAudio_when_textIsProvided() throws IOException {
-        var response = openAiSpeechModel.call("O valor total do serviço ficou em 80 reais. Posso confirmar o pagamento?");
+        var response = openAiSpeechModel
+                .call("The total cost of the service came to 80 dollars. Can I confirm the payment?");
 
         assertThat(response).hasSizeGreaterThan(1024);
 

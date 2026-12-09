@@ -12,7 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
+@EnabledIfEnvironmentVariable(named = "GROQ_API_KEY", matches = ".+")
 public class OpenAiChatModelIT {
     @Autowired
     OpenAiApi openAiApi;
@@ -20,7 +20,7 @@ public class OpenAiChatModelIT {
     @Test
     void should_receiveResponse_when_chatModelIsCalled() {
         var options = OpenAiChatOptions.builder()
-                .model("gpt-4o-mini")
+                .model("openai/gpt-oss-20b")
                 .temperature(0.8)
                 .responseFormat(ResponseFormat.builder().type(ResponseFormat.Type.TEXT).build())
                 .build();
@@ -30,7 +30,8 @@ public class OpenAiChatModelIT {
                 .defaultOptions(options)
                 .build();
 
-        var response = chatModel.call("Gere um registro de budgeting, com descrição de gasto, valor em reais e local");
+        var response = chatModel.call(
+                "Generate a budgeting record with an expense description, amount in dollars, and location.");
 
         assertThat(response).isNotEmpty();
         System.out.println(response);
