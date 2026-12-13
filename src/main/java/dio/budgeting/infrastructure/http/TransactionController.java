@@ -2,8 +2,10 @@ package dio.budgeting.infrastructure.http;
 
 import dio.budgeting.application.ListTransactionsByCategoryUseCase;
 import dio.budgeting.application.PersistTransactionUseCase;
+import dio.budgeting.application.SummarizeTransactionsByCategoryUseCase;
 import dio.budgeting.domain.Category;
 import dio.budgeting.infrastructure.http.request.TransactionRequest;
+import dio.budgeting.infrastructure.http.response.CategorySummaryResponse;
 import dio.budgeting.infrastructure.http.response.TransactionResponse;
 import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.audio.tts.TextToSpeechModel;
@@ -29,18 +31,23 @@ public class TransactionController {
     private final ChatClient chatClient;
     private final TextToSpeechModel textToSpeechModel;
 
+    private final SummarizeTransactionsByCategoryUseCase summarizeTransactionsByCategoryUseCase;
+
     public TransactionController(PersistTransactionUseCase persistTransactionUseCase,
             ListTransactionsByCategoryUseCase listTransactionsByCategoryUseCase,
             TranscriptionModel transcriptionModel,
             @Value("classpath:prompts/system-message.st") Resource systemPrompt,
             ChatClient.Builder chatClientBuilder,
-            TextToSpeechModel textToSpeechModel) throws IOException {
+            TextToSpeechModel textToSpeechModel,
+            SummarizeTransactionsByCategoryUseCase summarizeTransactionsByCategoryUseCase) throws IOException {
         this.persistTransactionUseCase = persistTransactionUseCase;
         this.listTransactionsByCategoryUseCase = listTransactionsByCategoryUseCase;
+        this.summarizeTransactionsByCategoryUseCase = summarizeTransactionsByCategoryUseCase;
         this.transcriptionModel = transcriptionModel;
         this.chatClient = chatClientBuilder
                 .defaultSystem(systemPrompt.getContentAsString(Charset.defaultCharset()))
-                .defaultTools(persistTransactionUseCase, listTransactionsByCategoryUseCase)
+                .defaultTools(persistTransactionUseCase, listTransactionsByCategoryUseCase,
+                        summarizeTransactionsByCategoryUseCase)
                 .build();
         this.textToSpeechModel = textToSpeechModel;
     }
@@ -50,6 +57,12 @@ public class TransactionController {
     public TransactionResponse createTransaction(@RequestBody TransactionRequest request) {
         var transaction = persistTransactionUseCase.execute(request.toInput());
         return TransactionResponse.from(transaction);
+    }
+
+    @GetMapping("/{category}/summary")
+    public CategorySummaryResponse getSummary(@PathVariable Category category) {
+        var summarize = summarizeTransactionsByCategoryUseCase.execute(category);
+        return CategorySummaryResponse.from(summarize);
     }
 
     @GetMapping("/{category}")
